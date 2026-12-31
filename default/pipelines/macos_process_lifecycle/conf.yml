@@ -4,10 +4,11 @@ groups: {}
 asyncFuncTimeout: 1000
 description: >-
   Parses macOS Endpoint Security process lifecycle events (exec, fork, exit)
-  written as JSON lines by eslogger. Sets flat process fields, then removes the
-  parsed Endpoint Security objects and keys, then rewrites _raw as JSON of the
-  flat fields only, so the process environment is never forwarded. Sets index to os and sourcetype to macos:process:lifecycle, and
-  drops events that carry no exec, fork or exit record.
+  written as JSON lines by eslogger. Sets flat process fields, then rewrites
+  _raw as JSON of those fields and removes every other field, so the process
+  environment is never forwarded. Sets index to os and sourcetype to
+  macos:process:lifecycle, and drops events that carry no exec, fork or exit
+  record.
 functions:
   - id: serde
     filter: "true"
@@ -51,17 +52,6 @@ functions:
           value: "'os'"
         - name: sourcetype
           value: "'macos:process:lifecycle'"
-      remove:
-        - process
-        - event
-        - thread
-        - version
-        - seq_num
-        - global_seq_num
-        - mach_time
-        - schema_version
-        - action
-        - action_type
   - id: eval
     filter: "true"
     disabled: false
@@ -83,5 +73,26 @@ functions:
     filter: "true"
     disabled: false
     conf:
+      keep:
+        - _raw
+        - _time
+        - host
+        - source
+        - datatype
+        - index
+        - sourcetype
+        - event_type
+        - pid
+        - ppid
+        - original_ppid
+        - responsible_pid
+        - exe_path
+        - signing_id
+        - team_id
+        - args
+        - target_exe
+        - exit_status
+        - child_pid
+        - child_exe
       remove:
-        - time
+        - "*"
